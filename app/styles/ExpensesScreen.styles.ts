@@ -54,9 +54,8 @@ export const styles = StyleSheet.create({
   close: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   error: { fontSize: 12, lineHeight: 18, color: '#9B3636' },
   listRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, minHeight: 40 },
-  divider: { borderBottomWidth: 1, borderBottomColor: '#EFEEEB' },
 
-  // The settle-up assistant
+  // The settle-up assistant.
   assistant: { marginTop: 16, backgroundColor: '#EDF0FF', borderRadius: 14, padding: 16, gap: 12 },
   assistantHeader: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   assistantTitle: { fontSize: 15, fontWeight: '700', color: '#292B35' },
