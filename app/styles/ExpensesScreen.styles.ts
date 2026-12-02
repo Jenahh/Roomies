@@ -19,8 +19,9 @@ export const styles = StyleSheet.create({
   linkButton: { minHeight: 36, justifyContent: 'center' },
   link: { fontSize: 11, color: '#4056DE', fontWeight: '600' },
   balances: { gap: 8, flexGrow: 1 },
-  balanceCard: { minWidth: 76, maxWidth: 112, backgroundColor: '#FFFFFF', padding: 12, borderRadius: 12, alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  person: { fontSize: 10, color: '#606675', textAlign: 'center' },
+  balanceStrip: { flexGrow: 0 },
+  balanceCard: { width: 100, backgroundColor: '#FFFFFF', padding: 12, borderRadius: 16, alignItems: 'center', justifyContent: 'center', gap: 6 },
+  person: { maxWidth: '100%', fontSize: 13, color: '#606675', textAlign: 'center' },
   personAmount: { fontSize: 13, fontWeight: '700', color: '#292B35' },
   positive: { color: '#28734E' },
   negative: { color: '#9B3636' },
@@ -53,9 +54,8 @@ export const styles = StyleSheet.create({
   close: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   error: { fontSize: 12, lineHeight: 18, color: '#9B3636' },
   listRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, minHeight: 40 },
-  divider: { borderBottomWidth: 1, borderBottomColor: '#EFEEEB' },
 
-  // The settle-up assistant
+  // The settle-up assistant.
   assistant: { marginTop: 16, backgroundColor: '#EDF0FF', borderRadius: 14, padding: 16, gap: 12 },
   assistantHeader: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   assistantTitle: { fontSize: 15, fontWeight: '700', color: '#292B35' },
