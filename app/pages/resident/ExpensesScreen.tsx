@@ -262,7 +262,7 @@ export default function ExpensesScreen({ ledger, update, me, mood, petColor, sto
           </>}
 
           {panel === 'balances' && <>
-            {summaries.map(item => <View key={item.id} style={[s.listRow, s.divider]}>
+            {summaries.map(item => <View key={item.id} style={s.listRow}>
               <Text style={[s.expenseTitle, { flex: 1 }]}>{labelOf(item.id)}</Text>
               <Text style={[s.personAmount, item.balanceCents > 0 && s.positive, item.balanceCents < 0 && s.negative]}>{formatBalance(item.balanceCents)}</Text>
               {members.find(member => member.id === item.id)?.manual && !used.has(item.id) && <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${labelOf(item.id)}`} onPress={() => update(current => ({ ...current, members: current.members.filter(member => member.id !== item.id) }))}><Text style={s.link}>Remove</Text></Pressable>}
