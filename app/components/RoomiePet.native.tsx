@@ -1,4 +1,5 @@
 import { useContext } from 'react';
+import { getRoomieColor, type RoomieRole } from '../data/roomiePetColors';
 import { RoomiePetContext } from './RoomiePetContext';
 import RoomiePetPlaceholder from './RoomiePetPlaceholder';
 import { preloadRoomieImageSources, type RoomieImageSource } from './roomiePetImageLoader';
@@ -67,13 +68,7 @@ import bandanaDetails from '../../assets/roomie-pet-kit/roomie-pet-kit/accessori
 import backpackBase from '../../assets/roomie-pet-kit/roomie-pet-kit/accessories/layers/backpack-base.png';
 import backpackDetails from '../../assets/roomie-pet-kit/roomie-pet-kit/accessories/layers/backpack-details.png';
 
-export const ROOMIE_COLORS = {
-  blue: '#6A83E6',
-  purple: '#AF98EB',
-  pink: '#EF9DB9',
-  green: '#79C9A0',
-  yellow: '#F5CA75',
-};
+export { ROOMIE_COLORS } from '../data/roomiePetColors';
 
 const spriteAssets = {
   happy: [happy3dBody, happy3dDetails],
@@ -116,7 +111,6 @@ export const ROOMIE_ACCESSORY_IMAGES: Record<string, string | number> = {
 void preloadRoomieImageSources([...spriteAssets.happy, ...spriteAssets.assistant, ...spriteAssets['property-manager']]).catch(() => {});
 
 type SpriteMood = 'happy' | 'annoyed' | 'stressed' | 'happy-3d' | 'annoyed-3d' | 'stressed-3d';
-type RoomieRole = 'assistant' | 'property-manager';
 type RoomiePetProps = {
   mood?: PetMood | SpriteMood;
   color?: string;
@@ -129,7 +123,6 @@ type RoomiePetProps = {
   action?: RoomieActionId;
 };
 
-const defaultColor = ROOMIE_COLORS.blue;
 const accessoryLayer = { position: 'absolute' as const, width: '100%' as const, height: '100%' as const };
 
 function normalizeMood(mood: PetMood | SpriteMood): 'happy' | 'annoyed' | 'stressed' {
@@ -158,8 +151,7 @@ export default function RoomiePet({ mood = 'happy', color, accessories: accessor
   const snapshot = { expression: requestedExpression, body: requestedBody, details: requestedDetails, face: requestedFace, action, role, selectedAccessories: requestedAccessories, accessoryColors: { ...accessoryColors }, color };
   const bundle = useRoomieAssetBundle({ key: JSON.stringify(snapshot), sources, value: snapshot });
   const label = accessibilityLabel ?? (action ? `Roomie ${ROOMIE_ACTIONS[action].label.toLowerCase()}` : role === 'assistant' ? 'Resident Assistant Roomie' : role === 'property-manager' ? 'Property Manager Roomie' : `Roomie Pet, ${requestedExpression}`);
-  const colorKey = color?.toLowerCase() as keyof typeof ROOMIE_COLORS | undefined;
-  if (!bundle.value) return <RoomiePetPlaceholder size={size} color={colorKey ? ROOMIE_COLORS[colorKey] ?? defaultColor : defaultColor} accessibilityLabel={label} />;
+  if (!bundle.value) return <RoomiePetPlaceholder size={size} color={getRoomieColor(color, role)} accessibilityLabel={label} />;
   const { expression, body, details, face, action: displayedAction, role: displayedRole, selectedAccessories, accessoryColors: displayedColors, color: displayedColor } = bundle.value;
 
   function renderAccessory(id: RoomieAccessoryId) {
@@ -175,7 +167,6 @@ export default function RoomiePet({ mood = 'happy', color, accessories: accessor
     );
   }
 
-  const displayedColorKey = displayedColor?.toLowerCase() as keyof typeof ROOMIE_COLORS | undefined;
   return (
     <View
       accessible
@@ -184,7 +175,7 @@ export default function RoomiePet({ mood = 'happy', color, accessories: accessor
       style={{ position: 'relative', width: size, height: size, flexShrink: 0 }}
     >
       {!displayedRole && selectedAccessories.filter(id => ROOMIE_ACCESSORY_SLOTS[id] === 'back').map(renderAccessory)}
-      <Image source={getImageSource(body)} resizeMode="contain" style={{ width: '100%', height: '100%', tintColor: displayedColorKey ? ROOMIE_COLORS[displayedColorKey] ?? defaultColor : defaultColor }} />
+      <Image source={getImageSource(body)} resizeMode="contain" style={{ width: '100%', height: '100%', tintColor: getRoomieColor(displayedColor, displayedRole) }} />
       <Image source={getImageSource(details)} resizeMode="contain" style={accessoryLayer} />
       {face && <Image source={getImageSource(face)} resizeMode="contain" style={accessoryLayer} />}
       {!displayedRole && selectedAccessories.filter(id => ROOMIE_ACCESSORY_SLOTS[id] !== 'back').map(renderAccessory)}

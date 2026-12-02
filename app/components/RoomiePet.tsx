@@ -1,4 +1,5 @@
 import { useContext } from 'react';
+import { getRoomieColor, type RoomieRole } from '../data/roomiePetColors';
 import { RoomiePetContext } from './RoomiePetContext';
 import { getPetAccessoryIds, getRoomieAccessoryFrame } from '../data/roomiePetAccessories';
 import RoomiePetPlaceholder from './RoomiePetPlaceholder';
@@ -39,16 +40,9 @@ import receiptFaceAnnoyed from '../../assets/roomie-held-props/roomie-held-props
 import receiptFaceHappy from '../../assets/roomie-held-props/roomie-held-props/assets/receipt-face-happy.png';
 import receiptFaceStressed from '../../assets/roomie-held-props/roomie-held-props/assets/receipt-face-stressed.png';
 
-export const ROOMIE_COLORS = {
-  blue: '#6A83E6',
-  purple: '#AF98EB',
-  pink: '#EF9DB9',
-  green: '#79C9A0',
-  yellow: '#F5CA75',
-};
+export { ROOMIE_COLORS } from '../data/roomiePetColors';
 
 type SpriteMood = 'happy' | 'annoyed' | 'stressed' | 'happy-3d' | 'annoyed-3d' | 'stressed-3d';
-type RoomieRole = 'assistant' | 'property-manager';
 type ActionMood = 'happy' | 'annoyed' | 'stressed';
 
 const sprites: Record<SpriteMood | RoomieRole, { body: string; details: string }> = {
@@ -100,11 +94,6 @@ function getActionMood(mood: PetMood | SpriteMood): ActionMood {
   return 'happy';
 }
 
-function getRoomieColor(color?: string): string {
-  const normalized = color?.toLowerCase();
-  return Object.entries(ROOMIE_COLORS).find(([key]) => key === normalized)?.[1] ?? ROOMIE_COLORS.blue;
-}
-
 type RoomiePetProps = {
   mood?: PetMood | SpriteMood;
   color?: string;
@@ -138,7 +127,7 @@ export default function RoomiePet({ mood = 'happy', color, accessories: accessor
   const snapshot = { spriteMood: requestedMood, sprite: requestedSprite, actionFace: requestedFace, action, role, selectedAccessories: requestedAccessories, accessoryColors: { ...accessoryColors }, color };
   const bundle = useRoomieAssetBundle({ key: JSON.stringify(snapshot), sources, value: snapshot });
   const label = accessibilityLabel ?? (action ? `Roomie ${ROOMIE_ACTIONS[action].label.toLowerCase()}` : role === 'assistant' ? 'Resident Assistant Roomie' : role === 'property-manager' ? 'Property Manager Roomie' : `Roomie Pet, ${requestedMood.replace('-3d', '')}`);
-  if (!bundle.value) return <RoomiePetPlaceholder size={size} color={getRoomieColor(color)} accessibilityLabel={label} />;
+  if (!bundle.value) return <RoomiePetPlaceholder size={size} color={getRoomieColor(color, role)} accessibilityLabel={label} />;
   const { spriteMood, sprite, actionFace, action: displayedAction, role: displayedRole, selectedAccessories, accessoryColors: displayedColors, color: displayedColor } = bundle.value;
 
   function renderAccessory(id: RoomieAccessoryId) {
@@ -176,7 +165,7 @@ export default function RoomiePet({ mood = 'happy', color, accessories: accessor
 
   const bodyStyle: CSSProperties = {
     ...dimensions,
-    backgroundColor: getRoomieColor(displayedColor),
+    backgroundColor: getRoomieColor(displayedColor, displayedRole),
     maskImage: `url("${sprite.body}")`,
     maskSize: 'contain',
     maskPosition: 'center',
