@@ -43,7 +43,7 @@ export default function SettleUpAssistant({ plan, summaries, me, labelOf, petCol
           {plan.transfers.map((transfer, index) => {
             const mine = transfer.from === me || transfer.to === me;
             return (
-              <View key={transfer.from + transfer.to + index} style={index < plan.transfers.length - 1 && s.divider}>
+              <View key={transfer.from + transfer.to + index} >
                 <View style={s.transfer}>
                   <Text style={s.transferNames}>{labelOf(transfer.from)} → {labelOf(transfer.to)}</Text>
                   <Text style={s.transferAmount}>{formatCents(transfer.cents)}</Text>
