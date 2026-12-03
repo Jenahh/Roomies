@@ -42,7 +42,7 @@ export const ROOMIE_ACCESSORY_SLOTS: Record<RoomieAccessoryId, RoomieAccessorySl
 export const ROOMIE_ACCESSORY_PLACEMENTS: Record<RoomieAccessoryId, [number, number, number, number]> = {
   backpack: [0.62254, 0.35549, 0.44034, 0.47344],
   bow: [0.55704, 0.0859, 0.23091, 0.23276],
-  'sprout-hat': [0.31136, -0.07473, 0.34384, 0.33923],
+  'sprout-hat': [0.25699, -0.16055, 0.45258, 0.44652],
   'round-glasses': [0.20172, -0.01991, 0.58952, 0.82529],
   'star-pin': [0.25802, 0.61646, 0.16711, 0.16833],
   beanie: [0.20104, -0.07148, 0.59839, 0.37167],
