@@ -9,7 +9,6 @@ export default function HouseholdProgressCard({ points }: { points: number }) {
   const { width, height } = useWindowDimensions();
   const diameter = Math.max(148, Math.min(224, width - 80, height * 0.26));
   const tree = getTreeProgress(points);
-  const remainingPoints = tree.remaining;
   const ringProgress = Math.max(0, Math.min(1, points / TREE_STAGES[TREE_STAGES.length - 1].minimum));
   const bundle = useRoomieAssetBundle({ key: String(tree.stage), sources: tree.image === null ? [] : [tree.image], value: { image: tree.image, stage: tree.stage } });
   const [reduceMotion, setReduceMotion] = useState(true);
@@ -31,9 +30,7 @@ export default function HouseholdProgressCard({ points }: { points: number }) {
     animation.start();
     return () => animation.stop();
   }, [tree.stage, bundle.ready, reduceMotion, scale]);
-  const label = remainingPoints
-    ? `${tree.name}, ${points} household points, ${remainingPoints} points until the next stage`
-    : `${tree.name}, ${points} household points`;
+  const label = `${tree.name}, ${points} household points`;
   // Bounds of the visible artwork (excluding the faint transparent padding), normalized to the square PNG.
   const bounds = [
     [266, 495, 982, 1179], [261, 196, 976, 1189], [221, 55, 1023, 1209],
@@ -66,7 +63,6 @@ export default function HouseholdProgressCard({ points }: { points: number }) {
       })}
     </View>
     <Text numberOfLines={1} style={s.points}>{points} household points</Text>
-    {remainingPoints > 0 && <Text numberOfLines={1} style={s.nextStage}>{remainingPoints} to next stage</Text>}
   </View>;
 }
 
@@ -74,7 +70,6 @@ const s = StyleSheet.create({
   container: { alignItems: 'center', paddingTop: 14, marginBottom: 20 },
   circle: { backgroundColor: '#EAF6EF', alignItems: 'center', justifyContent: 'center' },
   points: { marginTop: 10, color: '#315F46', fontSize: 18, fontWeight: '700', textAlign: 'center' },
-  nextStage: { marginTop: 4, color: '#426858', fontSize: 14, textAlign: 'center' },
   dash: { position: 'absolute', borderRadius: 2, backgroundColor: '#C7DBCF', overflow: 'hidden' },
   fill: { height: '100%', backgroundColor: '#56A97D' },
 });
