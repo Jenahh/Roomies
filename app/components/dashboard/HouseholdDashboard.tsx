@@ -223,7 +223,7 @@ export default function HouseholdDashboard({ user, onSignOut }: HouseholdDashboa
     <RoomiePetContext.Provider value={data.pet}>
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
       {hasRoomiePet && updatesOpen && storageReady && household.storageReady && (
-        <RoomieWelcome data={data} setData={setData} onFinish={() => setUpdatesOpen(false)} replayAnnouncement={user.presentationDemo} />
+        <RoomieWelcome data={data} setData={setData} onFinish={() => setUpdatesOpen(false)} />
       )}
       {hasRoomiePet && !updatesOpen && !panel && leafHatUnlock === 'pending' && (
         <LeafHatUnlockModal onDismiss={() => setData(previous => ({ ...previous, leafHatUnlock: 'seen' }))} />

@@ -17,8 +17,8 @@ export function getRoomieWelcome(data: ResidentData, now: Date) {
   const overdueExpenses = expenses.filter(item => item.due < today);
   add(overdueChores, overdueChores.length === 1 ? 'overdue chore' : 'overdue chores', 'Chores');
   add(overdueExpenses, overdueExpenses.length === 1 ? 'overdue expense' : 'overdue expenses', 'Expenses');
-  const newChores = chores.filter(item => !data.welcomeSeen?.chores.includes(item.id));
-  const newExpenses = expenses.filter(item => !data.welcomeSeen?.expenses.includes(item.id));
+  const newChores = chores.filter(item => item.due > today && !data.welcomeSeen?.chores.includes(item.id));
+  const newExpenses = expenses.filter(item => item.due > today && !data.welcomeSeen?.expenses.includes(item.id));
   add(newChores, newChores.length === 1 ? 'new chore' : 'new chores', 'Chores');
   add(newExpenses, newExpenses.length === 1 ? 'new expense' : 'new expenses', 'Expenses');
   const dueToday = chores.filter(item => item.due === today);

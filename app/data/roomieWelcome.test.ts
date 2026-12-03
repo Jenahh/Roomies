@@ -75,6 +75,6 @@ describe('Roomie login update', () => {
     const result = getRoomieWelcome(data, now);
     expect(result.mood).toBe('Happy');
     expect(result.dialogue).toContain('happy');
-    expect(result.updates.map(item => item.title)).toEqual(['1 new chore', '1 new expense', '1 chore due today', '1 expense due today', '1 event today']);
+    expect(result.updates.map(item => item.title)).toEqual(['1 chore due today', '1 expense due today', '1 event today']);
   });
 });

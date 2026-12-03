@@ -5,15 +5,14 @@ import { formatAnnouncementTimestamp } from '../../data/householdAnnouncements';
 import { getRoomieWelcome } from '../../data/roomieWelcome';
 import RoomiePet from '../RoomiePet';
 
-export default function RoomieWelcome({ data, setData, onFinish, replayAnnouncement = false }: {
+export default function RoomieWelcome({ data, setData, onFinish }: {
   data: ResidentData;
   setData: Dispatch<SetStateAction<ResidentData>>;
   onFinish: () => void;
-  replayAnnouncement?: boolean;
 }) {
   const [open, setOpen] = useState(true);
   const [announcementOpen, setAnnouncementOpen] = useState(() =>
-    !!data.raAnnouncement && (replayAnnouncement || !data.raAnnouncement.dismissed),
+    !!data.raAnnouncement && !data.raAnnouncement.dismissed,
   );
   const announcement = announcementOpen ? data.raAnnouncement : undefined;
   const [welcome] = useState(() => getRoomieWelcome(data, new Date()));
