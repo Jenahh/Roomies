@@ -29,7 +29,7 @@ export function getRoomieWelcome(data: ResidentData, now: Date) {
   add(eventsToday, eventsToday.length === 1 ? 'event today' : 'events today', 'Calendar');
   const mood = getPetMood(data, now);
   const dialogue = mood === 'Stressed'
-    ? "I'm feeling a little stressed because more than five chores are due today. Let's take them one at a time!"
+    ? "I'm feeling a little stressed because more than five chores are overdue. Let's take them one at a time!"
     : mood === 'Annoyed'
       ? "I'm feeling annoyed because there are overdue chores. Let's catch up together."
       : updates.length

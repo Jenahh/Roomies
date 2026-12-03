@@ -6,6 +6,9 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "dev": "vite",
+    "demo:setup": "node scripts/presentation-demo.mjs setup",
+    "demo:reset": "node scripts/presentation-demo.mjs reset",
+    "demo:dev": "vite --mode presentation --configLoader runner --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run && node tests/scheduler.test.mjs"

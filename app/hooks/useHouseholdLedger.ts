@@ -21,6 +21,7 @@ export function useHouseholdLedger(household: string, roster: LedgerMember[]) {
   const stableRoster = useMemo(() => roster, [rosterKey]);
   const [ledger, setLedger] = useState<HouseholdLedger>(() => Platform.OS === 'web' ? withRoster(readWeb(key), roster) : withRoster(emptyLedger, roster));
   const [storageError, setStorageError] = useState('');
+  const [loadedKey, setLoadedKey] = useState<string>();
 
   useEffect(() => {
     if (Platform.OS === 'web') {
@@ -32,7 +33,8 @@ export function useHouseholdLedger(household: string, roster: LedgerMember[]) {
     let active = true;
     AsyncStorage.getItem(key)
       .then(stored => { if (active) setLedger(withRoster(parseLedger(JSON.parse(stored || 'null')), stableRoster)); })
-      .catch(() => { if (active) setStorageError('Saved expenses could not be loaded from this device.'); });
+      .catch(() => { if (active) setStorageError('Saved expenses could not be loaded from this device.'); })
+      .finally(() => { if (active) setLoadedKey(key); });
     return () => { active = false; };
   }, [key, stableRoster]);
 
@@ -52,5 +54,5 @@ export function useHouseholdLedger(household: string, roster: LedgerMember[]) {
     });
   }, [key, stableRoster]);
 
-  return { ledger, update, storageError };
+  return { ledger, update, storageError, storageReady: Platform.OS === 'web' || loadedKey === key };
 }

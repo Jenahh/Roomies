@@ -14,7 +14,7 @@ import { countCompletedChores } from '../../data/householdTree';
 import RoomieWelcome from './RoomieWelcome';
 import LeafHatUnlockModal from './LeafHatUnlockModal';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import RoomieCustomizationScreen from '../../pages/resident/RoomieCustomizationScreen';
 import { styles } from '../../styles/ResidentDashboard.styles';
@@ -34,7 +34,8 @@ import NotificationsScreen from '../../pages/resident/NotificationsScreen';
 import MaintenanceScreen from '../../pages/resident/MaintenanceScreen';
 import ContactRAScreen from '../../pages/resident/ContactRAScreen';
 import SupportHistoryScreen from '../../pages/resident/SupportHistoryScreen';
-import { loadAnnouncements } from '../../data/householdAnnouncements';
+import { formatAnnouncementTimestamp, loadAnnouncements } from '../../data/householdAnnouncements';
+import { presentationAnnouncementTimestamp, presentationHousehold, presentationLedgerName } from '../../data/presentationDemo';
 import './quick-add.css';
 
 function localDate(date: Date) {
@@ -58,14 +59,22 @@ export default function HouseholdDashboard({ user, onSignOut }: HouseholdDashboa
   const databaseDemo = user.demoHouseholdId !== undefined;
   const shared = useSharedChores(user.email, user.demoHouseholdId, activeTab);
   const baseData = databaseDemo ? { ...localData, chores: shared.snapshot?.chores ?? [] } : localData;
+  const raAnnouncement = baseData.raAnnouncement;
   const assignedHousehold = databaseDemo
     ? { name: 'Demo household ' + user.demoHouseholdId, roommates: shared.snapshot?.roommates ?? [] }
+    : user.presentationDemo ? presentationHousehold
     : user.email.toLowerCase() === demoResident.email ? demoResidentHousehold : undefined;
   // The shared household expense ledger: roommates are identified by name so that every members' view lines up.
   const me = memberId(user.name);
   const expenseRoster = [{ id: me, name: localData.name.trim() || user.name }, ...(assignedHousehold?.roommates ?? []).map(roommate => ({ id: memberId(roommate.name), name: roommate.name }))];
-  const household = useHouseholdLedger(assignedHousehold?.name || localData.household || 'personal ' + user.email, expenseRoster);
-  const data = { ...baseData, expenses: residentExpenses(household.ledger, me, monthKey(localDate(new Date()))) };
+  const household = useHouseholdLedger(user.presentationDemo ? presentationLedgerName : assignedHousehold?.name || localData.household || 'personal ' + user.email, expenseRoster);
+  const data = {
+    ...baseData,
+    raAnnouncement: user.presentationDemo && raAnnouncement
+      ? { ...raAnnouncement, timestamp: presentationAnnouncementTimestamp(new Date(raAnnouncement.timestamp)) }
+      : raAnnouncement,
+    expenses: residentExpenses(household.ledger, me, monthKey(localDate(new Date()))),
+  };
   const [updatesOpen, setUpdatesOpen] = useState(true);
   const [setupProfile, setSetupProfile] = useState(false);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
@@ -108,12 +117,13 @@ export default function HouseholdDashboard({ user, onSignOut }: HouseholdDashboa
   const firstName = (data.name.trim() || user.name.trim()).split(/\s+/)[0];
   const petMood = getPetMood(data, now);
   const householdName = data.household || assignedHousehold?.name || '';
-  const status = data.chores.some(chore => !chore.completed && chore.due <= today) ? 'There are chores ready for your household.' : unpaidExpenses.length ? 'Your household has expenses to review.' : '';
+  const status = !data.chores.some(chore => !chore.completed && chore.due <= today) && unpaidExpenses.length ? 'Your household has expenses to review.' : '';
   const needsAttention = data.pet && (!data.pet.lastAttention || now.getTime() - new Date(data.pet.lastAttention).getTime() >= 86400000);
   const upcoming = [
     ...data.chores.filter(chore => !chore.completed).map(chore => ({ ...chore, date: chore.due, kind: 'chore' as const })),
     ...data.events.filter(event => event.date >= today).map(event => ({ ...event, kind: 'event' as const })),
   ].sort((a, b) => a.date.localeCompare(b.date));
+  const comingUp = (user.presentationDemo ? upcoming.filter(item => item.date >= today) : upcoming).slice(0, 3);
 
   function openPanel(next: string) {
     if (next === 'Pet' && !hasRoomiePet) return;
@@ -212,7 +222,9 @@ export default function HouseholdDashboard({ user, onSignOut }: HouseholdDashboa
   return (
     <RoomiePetContext.Provider value={data.pet}>
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
-      {hasRoomiePet && updatesOpen && <RoomieWelcome data={data} setData={setData} onFinish={() => setUpdatesOpen(false)} />}
+      {hasRoomiePet && updatesOpen && storageReady && household.storageReady && (
+        <RoomieWelcome data={data} setData={setData} onFinish={() => setUpdatesOpen(false)} replayAnnouncement={user.presentationDemo} />
+      )}
       {hasRoomiePet && !updatesOpen && !panel && leafHatUnlock === 'pending' && (
         <LeafHatUnlockModal onDismiss={() => setData(previous => ({ ...previous, leafHatUnlock: 'seen' }))} />
       )}
@@ -245,6 +257,15 @@ export default function HouseholdDashboard({ user, onSignOut }: HouseholdDashboa
                 <Text style={styles.sectionTitle}>Announcements</Text>
               </View>
               <View style={styles.upcoming}>
+                {data.raAnnouncement && <View style={styles.event}>
+                  <View style={styles.eventCopy}>
+                    <View style={announcementStyles.header}>
+                      <Text style={styles.eventTitle}>{data.raAnnouncement.author}</Text>
+                      <Text style={styles.eventDetail}>{formatAnnouncementTimestamp(data.raAnnouncement.timestamp, now)}</Text>
+                    </View>
+                    <Text style={styles.eventDetail}>{data.raAnnouncement.message}</Text>
+                  </View>
+                </View>}
                 {announcements.length ? announcements.map(announcement => (
                   <View key={announcement.id} style={styles.event}>
                     <View style={styles.eventCopy}>
@@ -252,7 +273,7 @@ export default function HouseholdDashboard({ user, onSignOut }: HouseholdDashboa
                       <Text style={styles.eventDetail}>{announcement.message}</Text>
                     </View>
                   </View>
-                 )) : (
+                 )) : !data.raAnnouncement && (
                    <Text style={styles.emptyText}>No announcements right now.</Text>
                  )}
               </View>
@@ -263,8 +284,8 @@ export default function HouseholdDashboard({ user, onSignOut }: HouseholdDashboa
                 <DashboardStatCard action="expenses" color={data.pet?.color} mood={petMood} value={currency.format(totalCents / 100)} label="You owe" status={unpaidExpenses.length ? `${unpaidExpenses.length} unpaid ${unpaidExpenses.length === 1 ? 'expense' : 'expenses'}` : 'All settled'} onPress={() => openPanel('Expenses')} style={styles.expenseStat} />
               </View>
               <View style={styles.sectionHeading}><Text style={styles.sectionTitle}>Coming up</Text></View>
-              {!upcoming.length ? <Pressable accessibilityRole="button" accessibilityLabel="Add a chore or event" onPress={() => setPanel('Add chore or event')} style={({ pressed }) => [styles.upcoming, styles.emptyUpcoming, pressed && styles.pressed]}><RoomiePet action="calendar" color={data.pet?.color} mood={petMood} size={36} /><Text style={styles.emptyAction}>Add a chore or event</Text><Text accessible={false} style={styles.chevron}>{'\u203A'}</Text></Pressable> : <View style={styles.upcoming}>
-                {upcoming.slice(0, 3).map(item => <Pressable key={item.id} accessibilityRole={item.kind === 'chore' ? 'checkbox' : 'button'} accessibilityState={item.kind === 'chore' ? { checked: false } : undefined} accessibilityLabel={`${item.title}, ${displayDate(item.date)}`} onPress={() => item.kind === 'chore' ? toggleChore(item.id) : openPanel('Calendar')} style={({ pressed }) => [styles.event, pressed && styles.pressed]}><RoomiePet action={item.kind === 'chore' ? 'chores' : 'calendar'} color={data.pet?.color} mood={petMood} size={36} /><View style={styles.eventCopy}><Text numberOfLines={2} style={styles.eventTitle}>{item.title}</Text><Text style={styles.eventDetail}>{displayDate(item.date)}</Text></View>{item.kind === 'chore' ? <View style={styles.checkbox} /> : <Text style={styles.chevron}>{'\u203A'}</Text>}</Pressable>)}
+              {!comingUp.length ? <Pressable accessibilityRole="button" accessibilityLabel="Add a chore or event" onPress={() => setPanel('Add chore or event')} style={({ pressed }) => [styles.upcoming, styles.emptyUpcoming, pressed && styles.pressed]}><RoomiePet action="calendar" color={data.pet?.color} mood={petMood} size={36} /><Text style={styles.emptyAction}>Add a chore or event</Text><Text accessible={false} style={styles.chevron}>{'\u203A'}</Text></Pressable> : <View style={styles.upcoming}>
+                {comingUp.map(item => <Pressable key={item.id} accessibilityRole={item.kind === 'chore' ? 'checkbox' : 'button'} accessibilityState={item.kind === 'chore' ? { checked: false } : undefined} accessibilityLabel={`${item.title}, ${displayDate(item.date)}`} onPress={() => item.kind === 'chore' ? toggleChore(item.id) : openPanel('Calendar')} style={({ pressed }) => [styles.event, pressed && styles.pressed]}><RoomiePet action={item.kind === 'chore' ? 'chores' : 'calendar'} color={data.pet?.color} mood={petMood} size={36} /><View style={styles.eventCopy}><Text numberOfLines={2} style={styles.eventTitle}>{item.title}</Text><Text style={styles.eventDetail}>{displayDate(item.date)}</Text></View>{item.kind === 'chore' ? <View style={styles.checkbox} /> : <Text style={styles.chevron}>{'\u203A'}</Text>}</Pressable>)}
               </View>}
             </>}
           </ScrollView>
@@ -323,3 +344,7 @@ export default function HouseholdDashboard({ user, onSignOut }: HouseholdDashboa
     </RoomiePetContext.Provider>
   );
 }
+
+const announcementStyles = StyleSheet.create({
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 },
+});

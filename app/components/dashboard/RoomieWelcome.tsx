@@ -1,15 +1,21 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { AccessibilityInfo, Animated, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { ResidentData } from '../../hooks/useResidentData';
+import { formatAnnouncementTimestamp } from '../../data/householdAnnouncements';
 import { getRoomieWelcome } from '../../data/roomieWelcome';
 import RoomiePet from '../RoomiePet';
 
-export default function RoomieWelcome({ data, setData, onFinish }: {
+export default function RoomieWelcome({ data, setData, onFinish, replayAnnouncement = false }: {
   data: ResidentData;
   setData: Dispatch<SetStateAction<ResidentData>>;
   onFinish: () => void;
+  replayAnnouncement?: boolean;
 }) {
   const [open, setOpen] = useState(true);
+  const [announcementOpen, setAnnouncementOpen] = useState(() =>
+    !!data.raAnnouncement && (replayAnnouncement || !data.raAnnouncement.dismissed),
+  );
+  const announcement = announcementOpen ? data.raAnnouncement : undefined;
   const [welcome] = useState(() => getRoomieWelcome(data, new Date()));
   const [page, setPage] = useState(0);
   const [revealed, setRevealed] = useState(0);
@@ -71,11 +77,17 @@ export default function RoomieWelcome({ data, setData, onFinish }: {
     setData(previous => ({ ...previous, welcomeSeen: {
       chores: data.chores.filter(item => !item.unassigned && (!item.assignee || item.assignee === data.name)).map(item => item.id),
       expenses: data.expenses.map(item => item.id),
-    } }));
+    }, ...(announcement && { raAnnouncement: { ...announcement, dismissed: true } }) }));
     setOpen(false);
     onFinish();
   }
   function advance() {
+    if (announcement) {
+      setData(previous => ({ ...previous, raAnnouncement: { ...announcement, dismissed: true } }));
+      setAnnouncementOpen(false);
+      setRevealed(0);
+      return;
+    }
     if (!finished) { setRevealed(line.length); return; }
     if (page === lines.length - 1) { dismiss(); return; }
     setRevealed(0);
@@ -83,19 +95,32 @@ export default function RoomieWelcome({ data, setData, onFinish }: {
   }
 
   return <Modal visible={open} transparent animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={dismiss}>
-    <Pressable style={s.backdrop} onPress={advance} accessibilityRole="button" accessibilityLabel={`${data.pet?.name || 'Your Roomie'} says: ${line}`} accessibilityHint={finished ? page === lines.length - 1 ? 'Tap to finish' : 'Tap to continue' : 'Tap to reveal the full message'}>
+    <Pressable style={s.backdrop} onPress={advance} accessibilityRole="button" accessibilityLabel={announcement ? 'Dismiss RA announcement' : `${data.pet?.name || 'Your Roomie'} says: ${line}`} accessibilityHint={announcement ? undefined : finished ? page === lines.length - 1 ? 'Tap to finish' : 'Tap to continue' : 'Tap to reveal the full message'}>
       <Animated.View pointerEvents="none" style={[s.scene, { opacity: entrance, transform: [{ scale: entrance.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1] }) }] }]}>
         <View style={s.bubble}>
+          {announcement ? <>
+            <View style={s.announcementHeader}>
+              <Text style={s.petName}>{announcement.author}</Text>
+              <Text style={s.petName}>{formatAnnouncementTimestamp(announcement.timestamp)}</Text>
+            </View>
+            <Text style={s.dialogue}>{announcement.message}</Text>
+            <Text style={s.prompt}>Dismiss announcement</Text>
+          </> : <>
           <Text style={s.petName}>{data.pet?.name || 'Your Roomie'}</Text>
           <View>
             <Text accessible={false} style={[s.dialogue, { opacity: 0 }]}>{line}{'\u258c'}</Text>
             <Text style={[s.dialogue, s.typed]}>{finished ? line : line.slice(0, revealed)}{!finished && <Text style={s.cursor}>{'\u258c'}</Text>}</Text>
           </View>
           <Text style={s.prompt}>{finished ? page === lines.length - 1 ? 'Tap to finish' : 'Tap to continue  \u25b8' : 'Tap to reveal'}</Text>
+          </>}
           <View style={s.tail} />
         </View>
         <Animated.View style={{ transform: [{ translateY: float }, { rotate: float.interpolate({ inputRange: [-9, 0], outputRange: ['-2deg', '2deg'] }) }] }}>
-          <RoomiePet color={data.pet?.color} mood={welcome.mood} size={180} accessibilityLabel={`${data.pet?.name || 'Your Roomie'}, feeling ${welcome.mood.toLowerCase()}`} />
+          {announcement ? (
+            <RoomiePet key="assistant" role="assistant" size={180} />
+          ) : (
+            <RoomiePet key="resident" color={data.pet?.color} mood={welcome.mood} size={180} accessibilityLabel={`${data.pet?.name || 'Your Roomie'}, feeling ${welcome.mood.toLowerCase()}`} />
+          )}
         </Animated.View>
         <Animated.View style={[s.shadow, { opacity: float.interpolate({ inputRange: [-9, 0], outputRange: [0.12, 0.22] }), transform: [{ scaleX: float.interpolate({ inputRange: [-9, 0], outputRange: [0.8, 1] }) }] }]} />
       </Animated.View>
@@ -108,6 +133,7 @@ const s = StyleSheet.create({
   scene: { width: '100%', maxWidth: 360, alignItems: 'center', gap: 20 },
   bubble: { width: '100%', backgroundColor: '#FFFFFF', borderRadius: 24, borderWidth: 3, borderColor: '#DEE5FF', padding: 20, gap: 10, shadowColor: '#202746', shadowOpacity: 0.15, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } },
   petName: { fontSize: 13, fontWeight: '700', color: '#657EEA' },
+  announcementHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 },
   dialogue: { fontSize: 18, lineHeight: 28, fontWeight: '500', color: '#353B50', minHeight: 84 },
   cursor: { color: '#657EEA' },
   typed: { position: 'absolute', top: 0, left: 0, right: 0 },

@@ -1,6 +1,6 @@
 import SoftChevron from '../components/SoftChevron';
 import { useState } from 'react';
-import { Image, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Image, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import roomiesLogo from '../../assets/Roomies Logo.png';
 import { styles } from '../styles/LoginScreen.styles';
@@ -27,9 +27,13 @@ export default function LoginScreen({ onBack, onCreateAccount, onResidentLogin }
   const [message, setMessage] = useState('');
   const accountRole = demoAccounts.find(item => item.user.email === email.trim().toLowerCase())?.user.role;
   const theme = loginRoles.find(item => item.id === accountRole) ?? loginRoles[0];
+  const expoDevelopment = typeof __DEV__ !== 'undefined' && __DEV__;
+  const presentationEnabled = expoDevelopment
+    || (Platform.OS === 'web' && typeof __ROOMIES_PRESENTATION__ !== 'undefined' && __ROOMIES_PRESENTATION__);
 
-  function logIn() {
-    const account = demoAccounts.find(account => account.user.email === email.trim().toLowerCase() && account.password === password);
+  async function logIn() {
+    const normalizedEmail = email.trim().toLowerCase();
+    const account = demoAccounts.find(account => account.user.email === normalizedEmail && account.password === password);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       setMessage('Enter a valid email address.');
     } else if (!password) {
@@ -38,6 +42,19 @@ export default function LoginScreen({ onBack, onCreateAccount, onResidentLogin }
       // Local demo credentials; replace with backend authentication when available.
       setMessage('');
       onResidentLogin(account.user);
+    } else if (presentationEnabled && normalizedEmail === 'temi@gmail.com') {
+      try {
+        const { logInToPresentation } = await import('../data/presentationDemo');
+        const resident = await logInToPresentation(normalizedEmail, password);
+        if (resident) {
+          setMessage('');
+          onResidentLogin(resident);
+        } else setMessage('Incorrect email or password.');
+      } catch {
+        setMessage(expoDevelopment
+          ? 'Could not reach presentation login. Restart Expo from the Roomies checkout and reopen the app.'
+          : 'Presentation login is unavailable.');
+      }
     } else {
       setMessage('Incorrect email or password.');
     }

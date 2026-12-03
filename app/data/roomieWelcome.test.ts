@@ -8,14 +8,15 @@ function household(): ResidentData {
 }
 
 describe('Roomie login update', () => {
-  it('becomes stressed when a sixth unfinished chore is due today', () => {
+  it('becomes stressed when a sixth unfinished chore is overdue', () => {
     const data = household();
     data.chores = Array.from({ length: 6 }, (_, index) => ({
       id: String(index), title: 'Chore', due: '2026-11-15', completed: index === 5,
     }));
     expect(getRoomieWelcome(data, now).mood).toBe('Happy');
     data.chores[5].completed = false;
-    data.chores.push({ id: 'late', title: 'Late chore', due: '2026-11-14', completed: false });
+    expect(getRoomieWelcome(data, now).mood).toBe('Happy');
+    data.chores.forEach(chore => { chore.due = '2026-11-14'; });
     expect(getRoomieWelcome(data, now).mood).toBe('Stressed');
     data.chores[5].completed = true;
     expect(getRoomieWelcome(data, now).mood).toBe('Annoyed');

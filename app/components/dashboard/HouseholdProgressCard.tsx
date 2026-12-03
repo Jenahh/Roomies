@@ -10,6 +10,7 @@ export default function HouseholdProgressCard({ points }: { points: number }) {
   const diameter = Math.max(148, Math.min(224, width - 80, height * 0.26));
   const tree = getTreeProgress(points);
   const remainingPoints = tree.remaining;
+  const ringProgress = Math.max(0, Math.min(1, points / TREE_STAGES[TREE_STAGES.length - 1].minimum));
   const bundle = useRoomieAssetBundle({ key: String(tree.stage), sources: tree.image === null ? [] : [tree.image], value: { image: tree.image, stage: tree.stage } });
   const [reduceMotion, setReduceMotion] = useState(true);
   const scale = useRef(new Animated.Value(1)).current;
@@ -48,14 +49,14 @@ export default function HouseholdProgressCard({ points }: { points: number }) {
   const segmentLength = diameter * 0.044;
   const segmentThickness = 2.5;
   const radius = diameter / 2 - segmentThickness / 2;
-  return <View accessible accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: 100, now: Math.round(tree.progress * 100) }} style={s.container}>
+  return <View accessible accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: 100, now: Math.round(ringProgress * 100) }} style={s.container}>
     <View style={[s.circle, { width: diameter, height: diameter, borderRadius: diameter / 2 }]}>
       <Animated.View style={{ position: 'absolute', left: imageLeft, top: imageTop, transform: [{ scale }] }}>
         {tree.stage > 0 && bundle.value?.image != null && <Image source={getImageSource(bundle.value.image)} resizeMode="contain" style={{ width: imageSize, height: imageSize }} accessible={false} />}
       </Animated.View>
       {Array.from({ length: segmentCount }, (_, index) => {
         const angle = index * 2 * Math.PI / segmentCount;
-        const fill = Math.max(0, Math.min(1, tree.progress * segmentCount - index));
+        const fill = Math.max(0, Math.min(1, ringProgress * segmentCount - index));
         return <View key={index} style={[s.dash, {
           width: segmentLength, height: segmentThickness,
           left: diameter / 2 + radius * Math.sin(angle) - segmentLength / 2,

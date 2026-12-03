@@ -3,6 +3,7 @@ export type ResidentUser = {
   email: string;
   demoHouseholdId?: number;
   databaseDemoStaff?: boolean;
+  presentationDemo?: boolean;
   role: 'resident' | 'assistant' | 'property-manager';
 };
 

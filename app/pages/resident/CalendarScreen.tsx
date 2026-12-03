@@ -138,7 +138,14 @@ export default function CalendarScreen({ data, setData, mood, storageError, edit
   const items: CalendarItem[] = [
     ...data.chores.filter(item => !item.completed).map(item => ({ id: item.id, title: item.title, date: item.due, detail: [item.time, item.unassigned ? 'Unassigned' : item.assignee || data.name].filter(Boolean).join(' · '), look: item.look, kind: 'chore' as const })),
     ...data.expenses.filter(item => !item.settled).map(item => ({ id: item.id, title: item.title, date: item.due, detail: `Your share ${currency.format(item.amount)}`, kind: 'bill' as const })),
-    ...data.events.map(item => ({ id: item.id, title: item.title, date: item.date, detail: [item.time || 'All day', item.attendees || 'Everyone'].join(' · '), custom: item.custom, kind: 'event' as const })),
+    ...data.events.map(item => ({
+      id: item.id, title: item.title, date: item.date, custom: item.custom, kind: 'event' as const,
+      detail: [
+        [item.time || 'All day', item.attendees || 'Everyone', item.location].filter(Boolean).join(' · '),
+        item.organizer && 'Organized by ' + item.organizer,
+        item.description,
+      ].filter(Boolean).join('\n'),
+    })),
   ].sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
   const itemsByDay = new Map<string, CalendarItem[]>();
   for (const item of items) {
@@ -193,7 +200,7 @@ export default function CalendarScreen({ data, setData, mood, storageError, edit
       </Pressable>
       {expanded && <View style={s.itemDetails}>
         <Text numberOfLines={1} style={s.subtitle}>{dayLabel(readDate(item.date))}</Text>
-        <Text numberOfLines={1} style={s.subtitle}>{item.detail}</Text>
+        <Text numberOfLines={item.kind === 'event' ? undefined : 1} style={s.subtitle}>{item.detail}</Text>
         {item.kind !== 'event' && onOpenSection && <Pressable accessibilityRole="button" onPress={() => onOpenSection(item.kind === 'chore' ? 'Chores' : 'Expenses')} style={s.action}><Text style={s.link}>Open {item.kind === 'chore' ? 'Chores' : 'Expenses'}</Text></Pressable>}
       </View>}
     </View>;

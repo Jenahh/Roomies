@@ -5,3 +5,4 @@ dist/
 
 database/demo-local.sqlite3*
 database/__pycache__/
+.roomies-demo/

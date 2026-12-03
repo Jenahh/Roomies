@@ -3,6 +3,50 @@ CSC 4330 - Roomies
 
 npm install
 npm run dev
+
+## Temi presentation account
+
+Run these commands from the repository root.
+
+```text
+npm run demo:setup
+npm run demo:dev
+```
+
+Enter `1234` when setup asks for the password, or supply it through
+`ROOMIES_DEMO_PASSWORD` for a non-interactive setup. Open `/login` on the
+loopback URL printed by Vite and sign in as `Temi@gmail.com`. The presentation
+server verifies a salted scrypt hash. The app seeds the account and its private
+expense ledger in browser storage on the first successful login after setup
+or reset. The SQLite demo API is independent.
+You can also use the loopback URL from `npm run dev`. If that server was
+already running when you first set up Temi, restart it once.
+
+For Expo, run `npx expo start` from this checkout and open the app using that
+server's QR code. Temi uses the same setup and reset commands. Sign in again
+after a reset to apply it to Expo's on-device storage.
+
+Run `npm run demo:reset` before each rehearsal. Close any other Temi tabs,
+open `/login`, and sign in again to apply the reset. Dates are relative to
+that login. Use `npm run demo:reset -- happy` or
+`npm run demo:reset -- stressed` to start with zero or six overdue chores.
+The default starts with two.
+
+1. Dismiss Taylor’s pizza announcement and tap through Sprig’s welcome.
+   On Home, the tree starts at Sapling with 30 household points.
+2. Under Chores → My Chores, complete **Take out kitchen trash**. This
+   takes Temi from 10 to 20 points and unlocks the Leaf Hat. Home shows
+   Growing tree at 40 points. Open **Customize Roomie**, select **Leaf hat**,
+   and save.
+3. Complete **Unload the dishwasher**. Sprig becomes Happy and the tree
+   reaches Flourishing tree at 50 points.
+4. Open Expenses → Settle up. On **You → Jenah · $15.00**, choose
+   **Paid**, then **Confirm paid** to clear Temi’s groceries balance.
+   Chore completions award points. Payments update the expense ledger.
+5. Find **Hall pizza gathering**, **Study session**, and **Movie night**
+   under Home → Coming up. In Calendar, select the event’s date and tap
+   its title to see the time, location, organizer, and description.
+
 ## CSC 4402 database demo
 
 Run from the repository root in two terminals:
